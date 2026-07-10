@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireRole, toSafeUser, logAction } from "@/lib/api-auth";
+import { requireRole, toSafeUser, logAction, hashPassword } from "@/lib/api-auth";
 
 export async function PATCH(req: NextRequest) {
   try {
@@ -10,11 +10,13 @@ export async function PATCH(req: NextRequest) {
     }
 
     const body = await req.json().catch(() => ({}));
-    const { userId, action, amount, reason } = body as {
+    const { userId, action, amount, reason, newPassword, invitationCode } = body as {
       userId?: string;
       action?: string;
       amount?: number;
       reason?: string;
+      newPassword?: string;
+      invitationCode?: string;
     };
 
     if (!userId || !action) {
@@ -151,6 +153,47 @@ export async function PATCH(req: NextRequest) {
           data: { frozen: false },
         });
         break;
+      case "RESET_PASSWORD": {
+        // Super Admin resets a user's password; user is forced to change it on next login
+        if (!newPassword || newPassword.length < 6) {
+          return NextResponse.json(
+            { error: "newPassword (min 6 chars) is required" },
+            { status: 400 },
+          );
+        }
+        const newHash = await hashPassword(newPassword);
+        updatedUser = await db.user.update({
+          where: { id: userId },
+          data: { passwordHash: newHash, mustChangePassword: true },
+        });
+        break;
+      }
+      case "REASSIGN_SUBAGENT": {
+        // Super Admin changes a customer's invitation code / linked sub-agent
+        if (!invitationCode) {
+          return NextResponse.json(
+            { error: "invitationCode is required" },
+            { status: 400 },
+          );
+        }
+        const newSubAgent = await db.user.findFirst({
+          where: { role: "SUB_AGENT", invitationCode: invitationCode.trim() },
+        });
+        if (!newSubAgent) {
+          return NextResponse.json(
+            { error: "Invalid invitation code — no sub-agent owns it" },
+            { status: 400 },
+          );
+        }
+        updatedUser = await db.user.update({
+          where: { id: userId },
+          data: {
+            linkedSubAgentId: newSubAgent.id,
+            registeredWithCode: invitationCode.trim(),
+          },
+        });
+        break;
+      }
       default:
         return NextResponse.json({ error: "Invalid action" }, { status: 400 });
     }

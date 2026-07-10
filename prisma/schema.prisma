@@ -84,6 +84,7 @@ model User {
   mustChangePassword Boolean      @default(false)
   invitationCode    String?       @unique
   linkedSubAgentId  String?
+  registeredWithCode String?
   registeredAt      DateTime      @default(now())
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt

@@ -72,7 +72,7 @@ export function SubAgentView() {
               Back to Home
             </Button>
             <div className="mt-6 nx-glass-soft rounded-lg p-3 text-[11px] text-muted-foreground text-left">
-              <div>Demo Sub-Agent: <code className="text-cyan-300">subagent1@nextradepro.to</code> / <code className="text-cyan-300">SubAgent2025!</code></div>
+              <div>Demo Sub-Agent: <code className="text-cyan-300">subagent1@trade.com</code> / <code className="text-cyan-300">default</code></div>
             </div>
           </div>
         </div>

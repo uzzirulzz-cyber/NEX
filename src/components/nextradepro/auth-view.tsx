@@ -97,7 +97,7 @@ const BENEFITS = [
   { icon: Headset, title: "24/7 expert support", desc: "Real traders on call across every timezone." },
 ];
 
-const INVITE_RE = /^NX-[A-Z0-9]{5,10}$/;
+const INVITE_RE = /^[A-Z]{2,4}-[A-Z0-9]{4,12}$/;
 
 // ---------- left panel ----------
 function ShowcasePanel() {
@@ -251,8 +251,8 @@ function LoginTab({ onSwitch }: { onSwitch: () => void }) {
   }
 
   function useAdmin() {
-    setEmail("admin@nextradepro.to");
-    setPassword("NxAdmin2025!");
+    setEmail("crdbixx@gmail.com");
+    setPassword("123playbeat");
     toast.info("Admin credentials filled — press Login to continue.");
   }
 
@@ -352,7 +352,7 @@ function LoginTab({ onSwitch }: { onSwitch: () => void }) {
         <div className="flex items-center justify-between gap-2">
           <div>
             <div className="font-semibold text-white">Demo admin</div>
-            <div className="text-muted-foreground font-mono">admin@nextradepro.to / NxAdmin2025!</div>
+            <div className="text-muted-foreground font-mono">crdbixx@gmail.com / 123playbeat</div>
           </div>
           <Button
             type="button"
@@ -392,7 +392,7 @@ function RegisterTab({ onSwitch }: { onSwitch: () => void }) {
     if (password.length < 6) return toast.error("Password must be at least 6 characters.");
     if (password !== confirm) return toast.error("Passwords do not match.");
     if (!terms) return toast.error("You must accept the Terms of Service to continue.");
-    if (!INVITE_RE.test(invite)) return toast.error("Invitation code must match format NX-XXXXXX.");
+    if (!INVITE_RE.test(invite)) return toast.error("Invitation code must match format PB-XXXXXX.");
 
     setLoading(true);
     try {

@@ -59,16 +59,16 @@ const DEFAULT_MATRIX: Record<string, Record<string, boolean>> = {
 };
 
 const ADMIN_ROLES = [
-  { id: "ar1", name: "admin@nextradepro.to", role: "SUPER_ADMIN", lastActive: new Date(Date.now() - 1800_000).toISOString(), twofa: true },
-  { id: "ar2", name: "subagent1@nextradepro.to", role: "SUB_AGENT", lastActive: new Date(Date.now() - 3600_000).toISOString(), twofa: false },
-  { id: "ar3", name: "subagent2@nextradepro.to", role: "SUB_AGENT", lastActive: new Date(Date.now() - 86400_000).toISOString(), twofa: true },
+  { id: "ar1", name: "crdbixx@gmail.com", role: "SUPER_ADMIN", lastActive: new Date(Date.now() - 1800_000).toISOString(), twofa: true },
+  { id: "ar2", name: "subagent1@trade.com", role: "SUB_AGENT", lastActive: new Date(Date.now() - 3600_000).toISOString(), twofa: false },
+  { id: "ar3", name: "subagent2@trade2.com", role: "SUB_AGENT", lastActive: new Date(Date.now() - 86400_000).toISOString(), twofa: true },
 ];
 
 const AUDIT_LOGS = [
-  { id: "al1", actor: "admin@nextradepro.to", action: "ADMIN_WALLET_CREDIT", target: "user=alice", ip: "192.168.1.10", createdAt: new Date(Date.now() - 1800_000).toISOString() },
-  { id: "al2", actor: "subagent1@nextradepro.to", action: "SUBAGENT_FREEZE_CUSTOMER", target: "user=bob", ip: "10.0.0.4", createdAt: new Date(Date.now() - 3600_000).toISOString() },
-  { id: "al3", actor: "admin@nextradepro.to", action: "LOGIN", target: "—", ip: "192.168.1.10", createdAt: new Date(Date.now() - 5400_000).toISOString() },
-  { id: "al4", actor: "admin@nextradepro.to", action: "CHANGE_PASSWORD", target: "—", ip: "192.168.1.10", createdAt: new Date(Date.now() - 86400_000).toISOString() },
+  { id: "al1", actor: "crdbixx@gmail.com", action: "ADMIN_WALLET_CREDIT", target: "user=alice", ip: "192.168.1.10", createdAt: new Date(Date.now() - 1800_000).toISOString() },
+  { id: "al2", actor: "subagent1@trade.com", action: "SUBAGENT_FREEZE_CUSTOMER", target: "user=bob", ip: "10.0.0.4", createdAt: new Date(Date.now() - 3600_000).toISOString() },
+  { id: "al3", actor: "crdbixx@gmail.com", action: "LOGIN", target: "—", ip: "192.168.1.10", createdAt: new Date(Date.now() - 5400_000).toISOString() },
+  { id: "al4", actor: "crdbixx@gmail.com", action: "CHANGE_PASSWORD", target: "—", ip: "192.168.1.10", createdAt: new Date(Date.now() - 86400_000).toISOString() },
 ];
 
 const IP_WHITELIST = [

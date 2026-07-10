@@ -60,13 +60,13 @@ export function AdminLoginView() {
   }
 
   function useAdmin() {
-    setEmail("admin@nextradepro.to");
-    setPassword("NxAdmin2025!");
+    setEmail("crdbixx@gmail.com");
+    setPassword("123playbeat");
     toast.info("Admin credentials filled.");
   }
   function useSubagent() {
-    setEmail("subagent1@nextradepro.to");
-    setPassword("SubAgent2025!");
+    setEmail("subagent1@trade.com");
+    setPassword("default");
     toast.info("Sub-Agent credentials filled.");
   }
 
@@ -112,7 +112,7 @@ export function AdminLoginView() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-9"
-                  placeholder="admin@nextradepro.to"
+                  placeholder="crdbixx@gmail.com"
                 />
               </div>
             </div>
@@ -161,8 +161,8 @@ export function AdminLoginView() {
               <div className="flex items-center gap-1.5 text-[10px] font-semibold text-cyan-300 mb-0.5">
                 <ShieldCheck className="size-3" /> Super Admin
               </div>
-              <div className="text-[10px] text-muted-foreground font-mono break-all">admin@nextradepro.to</div>
-              <div className="text-[10px] text-muted-foreground font-mono">NxAdmin2025!</div>
+              <div className="text-[10px] text-muted-foreground font-mono break-all">crdbixx@gmail.com</div>
+              <div className="text-[10px] text-muted-foreground font-mono">123playbeat</div>
               <Button size="sm" variant="ghost" className="w-full h-6 mt-1 text-[10px]" onClick={useAdmin}>
                 Use admin
               </Button>
@@ -171,8 +171,8 @@ export function AdminLoginView() {
               <div className="flex items-center gap-1.5 text-[10px] font-semibold text-violet-300 mb-0.5">
                 <UserCog className="size-3" /> Sub-Agent
               </div>
-              <div className="text-[10px] text-muted-foreground font-mono break-all">subagent1@nextradepro.to</div>
-              <div className="text-[10px] text-muted-foreground font-mono">SubAgent2025!</div>
+              <div className="text-[10px] text-muted-foreground font-mono break-all">subagent1@trade.com</div>
+              <div className="text-[10px] text-muted-foreground font-mono">default</div>
               <Button size="sm" variant="ghost" className="w-full h-6 mt-1 text-[10px]" onClick={useSubagent}>
                 Use subagent
               </Button>

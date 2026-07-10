@@ -76,7 +76,7 @@ export function AdminView() {
               <div className="flex items-center gap-1.5 text-amber-300 font-semibold mb-1">
                 <ShieldAlert className="size-3.5" /> Demo Credentials
               </div>
-              <div>Super Admin: <code className="text-cyan-300">admin@nextradepro.to</code> / <code className="text-cyan-300">NxAdmin2025!</code></div>
+              <div>Super Admin: <code className="text-cyan-300">crdbixx@gmail.com</code> / <code className="text-cyan-300">123playbeat</code></div>
             </div>
           </div>
         </div>

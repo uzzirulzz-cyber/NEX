@@ -248,3 +248,51 @@ Stage Summary:
 - Seeded accounts: admin@nextradepro.to / NxAdmin2025! (Super Admin) + subagent1-5@nextradepro.to / SubAgent2025! (codes NX-AG001..NX-AG005).
 - Vercel deploy guide written at VERCEL-DEPLOY.md: swap Prisma provider sqlite→postgresql, set DATABASE_URL+DIRECT_URL, db:push, deploy, seed, add custom domain nextradepro.top.
 - Lint clean, 0 runtime errors, all API routes functional on SQLite (swap to Postgres for Vercel).
+
+---
+Task ID: 4
+Agent: orchestrator (main)
+Task: Update RBAC system to exact spec — new seed creds (crdbixx@gmail.com, subagentN@trade[N].com, PB-AGxxx), registeredWithCode field, RESET_PASSWORD + REASSIGN_SUBAGENT admin actions
+
+Work Log:
+- Read user spec: Super Admin crdbixx@gmail.com / 123playbeat; 5 Sub-Agents subagentN@trade[N].com / default / PB-AG00N; invitation code system; RBAC; data isolation; password reset; forced first-login change. Confirmed most was already implemented (bcrypt, requireRole, getSubAgentCustomerIds, LoginLog/ActionLog, mustChangePassword + PasswordChangeModal).
+- Added `registeredWithCode String?` to User model in prisma/schema.prisma (customer stores the invitation code used at registration, per spec "store Sub-Agent ID and invitation code in customer's profile").
+- Updated src/lib/api-auth.ts: added registeredWithCode to SafeUser interface + toSafeUser().
+- Rewrote src/app/api/auth/seed/route.ts with exact spec credentials:
+  - Super Admin: crdbixx@gmail.com / 123playbeat / SUPER_ADMIN / balance 999999 / vipLevel 99 / mustChangePassword false.
+  - 5 Sub-Agents: subagent1@trade.com ... subagent5@trade5.com (each a DIFFERENT domain) / password "default" / codes PB-AG001..PB-AG005 / SUB_AGENT / balance 0 / vipLevel 5 / mustChangePassword true (forced first-login change).
+  - Idempotent (upsert by email, skips existing). Validates invitation code uniqueness.
+- Updated src/app/api/auth/register/route.ts: stores `registeredWithCode: invitationCode.trim()` on the customer record.
+- Added two new admin actions to src/app/api/admin/wallet/route.ts:
+  - RESET_PASSWORD: Super Admin sets a new password for any user; sets mustChangePassword=true so the user is forced to change it on next login. (spec: "Allow password reset functionality")
+  - REASSIGN_SUBAGENT: Super Admin changes a customer's invitation code / linked sub-agent; validates the new code belongs to a SUB_AGENT; updates linkedSubAgentId + registeredWithCode. (spec: "Customers cannot change their invitation code after registration unless changed by the Super Admin")
+- Updated invitation code regex in auth-view.tsx: /^NX-[A-Z0-9]{5,10}$/ → /^[A-Z]{2,4}-[A-Z0-9]{4,12}$/ (accepts PB-AG001 and any 2-4 letter prefix). Updated error message NX-XXXXXX → PB-XXXXXX.
+- Updated all UI credential hints: auth-view.tsx (demo admin hint + Use admin button → crdbixx@gmail.com / 123playbeat), admin-login-view.tsx (Use admin / Use subagent buttons + placeholder + hint cards → new creds), admin-view.tsx (403 hint), subagent-view.tsx (403 hint), admin/security.tsx (mock audit log + admin role emails).
+- Stopped dev server, deleted db/custom.db (cleared old seeded users with old creds), ran db:push (applied registeredWithCode column + regenerated Prisma client), restarted dev.
+- Re-seeded via POST /api/auth/seed → "Seeded 6 accounts".
+
+API verification (all passed):
+- Super Admin login: crdbixx@gmail.com / 123playbeat → role SUPER_ADMIN, balance 999999 ✓
+- Sub-Agent 1 login: subagent1@trade.com / default → role SUB_AGENT, mustChangePassword true, invitationCode PB-AG001 ✓
+- Sub-Agent 2 login: subagent2@trade2.com / default → role SUB_AGENT, code PB-AG002 ✓ (different domain works)
+- Register customer with PB-AG002 → role CUSTOMER, linkedSubAgentId set, registeredWithCode "PB-AG002" stored ✓
+- Invalid invitation code XX-FAKE1 → rejected with "Invalid or missing invitation code" ✓
+- DATA ISOLATION: sub-agent1 sees 0 customers, sub-agent2 sees 1 (the PB-AG002 customer) ✓
+- ADMIN RESET_PASSWORD: admin resets customer password → customer can login with new password → mustChangePassword true ✓
+- ADMIN REASSIGN_SUBAGENT: admin reassigns customer from PB-AG002 → PB-AG001 → linkedSubAgentId + registeredWithCode updated → sub-agent1 now sees the customer (isolation respects reassignment) ✓
+
+Agent Browser verification:
+- Staff portal (?view=admin-login): renders with new hint cards (crdbixx@gmail.com / 123playbeat for Super Admin, subagent1@trade.com / default for Sub-Agent).
+- Clicked "Use subagent" → Login → navigated to subagent view → forced PasswordChangeModal appeared ("Password Change Required", Current/New/Confirm fields). This confirms "Require users with the default password to change it on their first login".
+- Filled password change (default → NewSub2025!) → submitted → navigated to Sub-Agent Dashboard: "Welcome, SubAgent 1", invitation code copy button, My Customers table, Recent Customer Trades. ✓
+- Lint: 0 errors. TSC: 0 errors in src/.
+
+Stage Summary:
+- Seed credentials now match spec exactly: Super Admin crdbixx@gmail.com / 123playbeat; Sub-Agents subagentN@trade[N].com / default / PB-AG00N (each sub-agent has a unique domain).
+- Invitation codes use PB-AGxxx format; regex accepts any 2-4 letter prefix for flexibility.
+- Customer profile stores linkedSubAgentId + registeredWithCode + registeredAt (spec compliant).
+- Two new admin actions: RESET_PASSWORD (forces mustChangePassword) + REASSIGN_SUBAGENT (changes customer's sub-agent).
+- All 5 security rules verified: bcrypt hashing ✓, RBAC middleware (requireRole) ✓, sub-agent query isolation (getSubAgentCustomerIds) ✓, login+action audit logging ✓, password reset ✓, forced first-login change ✓.
+- Database relationships: One Sub-Agent → Many Customers (via linkedSubAgentId), each Customer belongs to exactly one Sub-Agent, customer record stores Sub-Agent ID + invitation code + registration timestamp ✓.
+- Updated VERCEL-DEPLOY.md credentials table.
+- Ready to push to GitHub.

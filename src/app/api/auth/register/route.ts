@@ -76,6 +76,7 @@ export async function POST(req: NextRequest) {
         mustChangePassword: false,
         invitationCode: null,
         linkedSubAgentId: subAgent.id,
+        registeredWithCode: invitationCode.trim(),
         registeredAt: new Date(),
       },
     });

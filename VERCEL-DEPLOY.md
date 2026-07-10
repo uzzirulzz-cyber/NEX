@@ -77,14 +77,14 @@ Response: `{"ok":true,"message":"Seeded 6 accounts"}`
 
 | Role | Email | Password | Invitation Code |
 |------|-------|----------|-----------------|
-| Super Admin | `admin@nextradepro.to` | `NxAdmin2025!` | — |
-| Sub-Agent 1 | `subagent1@nextradepro.to` | `SubAgent2025!` | `NX-AG001` |
-| Sub-Agent 2 | `subagent2@nextradepro.to` | `SubAgent2025!` | `NX-AG002` |
-| Sub-Agent 3 | `subagent3@nextradepro.to` | `SubAgent2025!` | `NX-AG003` |
-| Sub-Agent 4 | `subagent4@nextradepro.to` | `SubAgent2025!` | `NX-AG004` |
-| Sub-Agent 5 | `subagent5@nextradepro.to` | `SubAgent2025!` | `NX-AG005` |
+| Super Admin | `crdbixx@gmail.com` | `123playbeat` | — |
+| Sub-Agent 1 | `subagent1@trade.com` | `default` | `PB-AG001` |
+| Sub-Agent 2 | `subagent2@trade2.com` | `default` | `PB-AG002` |
+| Sub-Agent 3 | `subagent3@trade3.com` | `default` | `PB-AG003` |
+| Sub-Agent 4 | `subagent4@trade4.com` | `default` | `PB-AG004` |
+| Sub-Agent 5 | `subagent5@trade5.com` | `default` | `PB-AG005` |
 
-> **IMPORTANT:** Change all seeded passwords immediately after first login. Sub-agents are forced to change their password on first login (`mustChangePassword = true`).
+> **IMPORTANT:** Sub-agents use the literal password `default` and are **forced to change it on first login** (`mustChangePassword = true`). The Super Admin password should also be rotated after first login.
 
 ## 8. Custom domain (nextradepro.top)
 
