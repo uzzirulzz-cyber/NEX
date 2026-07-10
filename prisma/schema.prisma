@@ -1,15 +1,11 @@
-// NEXTRADEPRO — Prisma schema
-// Provider: sqlite for local dev/preview.
-// For MongoDB Atlas production: change provider to "mongodb", add @map("_id")
-// to every id field, and set DATABASE_URL to your MONGODB_URI.
-// See VERCEL-DEPLOY.md for migration steps.
+// NEXTRADEPRO — Prisma schema (PostgreSQL / Neon)
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
