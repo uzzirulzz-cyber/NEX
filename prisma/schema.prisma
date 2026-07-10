@@ -1,8 +1,7 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// NEXTRADEPRO — Prisma schema
+// Provider is sqlite for local dev/preview. For Vercel deployment, change
+// provider to "postgresql" and set DATABASE_URL to your Vercel Postgres / Neon
+// connection string. All queries are provider-agnostic.
 
 generator client {
   provider = "prisma-client-js"
@@ -13,20 +12,193 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+enum Role {
+  CUSTOMER
+  SUB_AGENT
+  SUPER_ADMIN
 }
 
-model Post {
+enum TradeDirection {
+  UP
+  DOWN
+}
+
+enum TradeDuration {
+  D30
+  D60
+  D120
+}
+
+enum TradeStatus {
+  ACTIVE
+  SETTLED
+  PENDING
+}
+
+enum TradeResult {
+  WIN
+  LOSE
+  PENDING
+}
+
+enum TxType {
+  DEPOSIT
+  WITHDRAWAL
+  TRADE_PROFIT
+  TRADE_LOSS
+  CREDIT
+  DEBIT
+  FREEZE
+  UNFREEZE
+}
+
+enum TxStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  HOLD
+}
+
+enum KycStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+model User {
+  id                String        @id @default(cuid())
+  uid               String        @unique
+  email             String        @unique
+  name              String
+  passwordHash      String
+  role              Role          @default(CUSTOMER)
+  phone             String?
+  country           String?
+  balance           Float         @default(0)
+  frozenFunds       Float         @default(0)
+  vipLevel          Int           @default(1)
+  kycStatus         KycStatus     @default(UNVERIFIED)
+  walletLocked      Boolean       @default(false)
+  frozen            Boolean       @default(false)
+  mustChangePassword Boolean      @default(false)
+  invitationCode    String?       @unique
+  linkedSubAgentId  String?
+  registeredAt      DateTime      @default(now())
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  trades            Trade[]
+  transactions      Transaction[]
+  notifications     Notification[]
+  loginLogs         LoginLog[]
+  actionLogs        ActionLog[]
+  conversations     Conversation[]
+  messages          Message[]
+
+  @@index([linkedSubAgentId])
+  @@index([role])
+}
+
+model Trade {
+  id           String          @id @default(cuid())
+  userId       String
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  symbol       String
+  direction    TradeDirection
+  duration     TradeDuration
+  amount       Float
+  entryPrice   Float
+  exitPrice    Float?
+  payoutRate   Float
+  profit       Float?
+  result       TradeResult     @default(PENDING)
+  status       TradeStatus     @default(ACTIVE)
+  createdAt    DateTime        @default(now())
+  expiresAt    DateTime
+  settledAt    DateTime?
+
+  @@index([userId])
+  @@index([status])
+  @@index([symbol])
+}
+
+model Transaction {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       TxType
+  amount     Float
+  status     TxStatus  @default(PENDING)
+  method     String?
+  reference  String?
+  note       String?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Notification {
   id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
+  body      String
+  type      String   @default("info")
+  read      Boolean  @default(false)
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+
+  @@index([userId, read])
+}
+
+model LoginLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ip        String?
+  userAgent String?
+  success   Boolean
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model ActionLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Conversation {
+  id         String    @id @default(cuid())
+  customerId String
+  customer   User      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  subject    String?
+  status     String    @default("open")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  messages   Message[]
+
+  @@index([customerId])
+}
+
+model Message {
+  id              String       @id @default(cuid())
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId        String
+  sender          User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body            String
+  read            Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+
+  @@index([conversationId])
+  @@index([senderId])
 }

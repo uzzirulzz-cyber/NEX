@@ -43,80 +43,200 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* NEXTRADEPRO — dark theme (black + teal→blue gradient + glassmorphism) */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.75rem;
+  --background: #04070d;
+  --foreground: #e8eef7;
+  --card: #0a111f;
+  --card-foreground: #e8eef7;
+  --popover: #0a111f;
+  --popover-foreground: #e8eef7;
+  --primary: #06b6d4;
+  --primary-foreground: #04070d;
+  --secondary: #121a2b;
+  --secondary-foreground: #e8eef7;
+  --muted: #121a2b;
+  --muted-foreground: #8a98b3;
+  --accent: #0e1a30;
+  --accent-foreground: #e8eef7;
+  --destructive: #ef4444;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.10);
+  --ring: #22d3ee;
+  --chart-1: #06b6d4;
+  --chart-2: #3b82f6;
+  --chart-3: #14b8a6;
+  --chart-4: #f59e0b;
+  --chart-5: #ec4899;
+  --sidebar: #070b14;
+  --sidebar-foreground: #e8eef7;
+  --sidebar-primary: #06b6d4;
+  --sidebar-primary-foreground: #04070d;
+  --sidebar-accent: #0e1a30;
+  --sidebar-accent-foreground: #e8eef7;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #22d3ee;
+
+  /* NEXTRADEPRO brand tokens */
+  --nx-teal: #14b8a6;
+  --nx-teal-bright: #2dd4bf;
+  --nx-cyan: #06b6d4;
+  --nx-cyan-bright: #22d3ee;
+  --nx-blue: #3b82f6;
+  --nx-blue-deep: #1d4ed8;
+  --nx-silver: #cbd5e1;
+  --nx-green: #22c55e;
+  --nx-red: #ef4444;
+  --nx-amber: #f59e0b;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #04070d;
+  --foreground: #e8eef7;
+  --card: #0a111f;
+  --card-foreground: #e8eef7;
+  --popover: #0a111f;
+  --popover-foreground: #e8eef7;
+  --primary: #06b6d4;
+  --primary-foreground: #04070d;
+  --secondary: #121a2b;
+  --secondary-foreground: #e8eef7;
+  --muted: #121a2b;
+  --muted-foreground: #8a98b3;
+  --accent: #0e1a30;
+  --accent-foreground: #e8eef7;
+  --destructive: #ef4444;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.10);
+  --ring: #22d3ee;
+  --chart-1: #06b6d4;
+  --chart-2: #3b82f6;
+  --chart-3: #14b8a6;
+  --chart-4: #f59e0b;
+  --chart-5: #ec4899;
+  --sidebar: #070b14;
+  --sidebar-foreground: #e8eef7;
+  --sidebar-primary: #06b6d4;
+  --sidebar-primary-foreground: #04070d;
+  --sidebar-accent: #0e1a30;
+  --sidebar-accent-foreground: #e8eef7;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #22d3ee;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    color-scheme: dark;
+  }
   body {
     @apply bg-background text-foreground;
+    background-color: #04070d;
+    background-image:
+      radial-gradient(60rem 60rem at 80% -10%, rgba(59, 130, 246, 0.10), transparent 60%),
+      radial-gradient(50rem 50rem at -10% 20%, rgba(20, 184, 166, 0.10), transparent 60%);
+    background-attachment: fixed;
+    min-height: 100vh;
   }
+}
+
+/* ===== NEXTRADEPRO brand utility classes ===== */
+.nx-glass {
+  background: rgba(13, 20, 36, 0.55);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.nx-glass-soft {
+  background: rgba(18, 26, 43, 0.40);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.nx-glow {
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.28), 0 0 1px rgba(34, 211, 238, 0.5);
+}
+.nx-glow-blue {
+  box-shadow: 0 0 28px rgba(59, 130, 246, 0.30), 0 0 1px rgba(59, 130, 246, 0.5);
+}
+.nx-text-gradient {
+  background: linear-gradient(135deg, #2dd4bf 0%, #06b6d4 45%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.nx-brand-gradient {
+  background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 50%, #3b82f6 100%);
+}
+.nx-brand-gradient-soft {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.16) 0%, rgba(6, 182, 212, 0.16) 50%, rgba(59, 130, 246, 0.16) 100%);
+}
+.nx-grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.nx-ticker-track {
+  display: inline-flex;
+  animation: nx-ticker 38s linear infinite;
+}
+@keyframes nx-ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.nx-pulse-dot {
+  position: relative;
+}
+.nx-pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.35;
+  animation: nx-pulse 1.6s ease-out infinite;
+}
+@keyframes nx-pulse {
+  0%   { transform: scale(0.8); opacity: 0.5; }
+  70%  { transform: scale(1.8); opacity: 0; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.nx-fade-in {
+  animation: nx-fade-in 0.5s ease-out both;
+}
+@keyframes nx-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.nx-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 211, 238, 0.4) transparent;
+}
+.nx-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.nx-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nx-scroll::-webkit-scrollbar-thumb {
+  background: rgba(34, 211, 238, 0.35);
+  border-radius: 9999px;
+}
+.nx-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.6);
+}
+.nx-shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(34,211,238,0.10) 37%, rgba(255,255,255,0.04) 63%);
+  background-size: 400% 100%;
+  animation: nx-shimmer 1.4s ease infinite;
+}
+@keyframes nx-shimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
 }

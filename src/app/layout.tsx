@@ -14,24 +14,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Z.ai Code Scaffold - AI-Powered Development",
-  description: "Modern Next.js scaffold optimized for AI-powered development with Z.ai. Built with TypeScript, Tailwind CSS, and shadcn/ui.",
-  keywords: ["Z.ai", "Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "AI development", "React"],
-  authors: [{ name: "Z.ai Team" }],
-  icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
-  },
+  metadataBase: new URL("https://nextradepro.top"),
+  title: "NEXTRADEPRO — Cryptocurrency Trading",
+  description:
+    "NEXTRADEPRO — Trade Bitcoin, Ethereum and 10+ cryptocurrencies with up to 50% returns. Bollinger Bands, Moving Averages, and Support/Resistance pattern analysis for registered traders.",
+  keywords: [
+    "NEXTRADEPRO", "cryptocurrency", "trading", "bitcoin", "ethereum",
+    "binary options", "crypto exchange", "BTC", "ETH", "trading platform",
+  ],
+  authors: [{ name: "NEXTRADEPRO" }],
   openGraph: {
-    title: "Z.ai Code Scaffold",
-    description: "AI-powered development with modern React stack",
-    url: "https://chat.z.ai",
-    siteName: "Z.ai",
+    title: "NEXTRADEPRO — Cryptocurrency Trading",
+    description: "Trade crypto smarter with up to 50% returns. Pattern analysis locked to registered traders.",
+    url: "https://nextradepro.top",
+    siteName: "NEXTRADEPRO",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Z.ai Code Scaffold",
-    description: "AI-powered development with modern React stack",
+    title: "NEXTRADEPRO — Cryptocurrency Trading",
+    description: "Trade crypto smarter with up to 50% returns.",
   },
 };
 
@@ -41,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className="dark">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
