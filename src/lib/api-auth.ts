@@ -66,7 +66,7 @@ export async function verifyPassword(pw: string, hash: string): Promise<boolean>
 }
 
 export async function getAuthUser(req: NextRequest | Request): Promise<any | null> {
-  // 1. Try JWT cookie auth (primary — set by login/register)
+  // 1. Try custom JWT cookie auth (primary — set by our login/register)
   try {
     const cookieHeader = req.headers.get("cookie") || "";
     const cookies = Object.fromEntries(
@@ -84,10 +84,27 @@ export async function getAuthUser(req: NextRequest | Request): Promise<any | nul
       }
     }
   } catch {
-    /* fall through to header auth */
+    /* fall through */
   }
 
-  // 2. Fallback: x-user-id header (backward compat)
+  // 2. Try Supabase Authorization header (Bearer token from Supabase Auth)
+  try {
+    const authHeader = req.headers.get("authorization") || "";
+    if (authHeader.startsWith("Bearer ")) {
+      const supabaseToken = authHeader.slice(7);
+      const supabaseUser = await verifySupabaseToken(supabaseToken);
+      if (supabaseUser?.email) {
+        const u = await db.user.findUnique({
+          where: { email: supabaseUser.email },
+        });
+        if (u) return u;
+      }
+    }
+  } catch {
+    /* fall through */
+  }
+
+  // 3. Fallback: x-user-id header (backward compat)
   const userId = req.headers.get("x-user-id");
   if (!userId) return null;
   try {
@@ -146,4 +163,25 @@ export async function getSubAgentCustomerIds(subAgentId: string): Promise<string
     select: { id: true },
   });
   return customers.map((c) => c.id);
+}
+
+/**
+ * Verify a Supabase-issued JWT using the Supabase JWKS endpoint.
+ * Returns the user's email + sub if valid, null otherwise.
+ * Uses the service-role admin client to fetch the user by token.
+ */
+export async function verifySupabaseToken(
+  token: string
+): Promise<{ sub: string; email: string } | null> {
+  try {
+    const { supabaseAdmin } = await import("@/lib/supabase");
+    const {
+      data: { user },
+      error,
+    } = await supabaseAdmin.auth.getUser(token);
+    if (error || !user) return null;
+    return { sub: user.id, email: user.email || "" };
+  } catch {
+    return null;
+  }
 }
