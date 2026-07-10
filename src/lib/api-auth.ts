@@ -20,7 +20,11 @@ export interface SafeUser {
   mustChangePassword: boolean;
   invitationCode?: string | null;
   linkedSubAgentId?: string | null;
+  linkedSubAgentEmail?: string | null;
+  linkedSubAgentName?: string | null;
   registeredWithCode?: string | null;
+  lastLoginAt?: string | null;
+  createdAt?: string;
 }
 
 export function toSafeUser(u: any): SafeUser {
@@ -43,6 +47,8 @@ export function toSafeUser(u: any): SafeUser {
     invitationCode: u.invitationCode ?? null,
     linkedSubAgentId: u.linkedSubAgentId ?? null,
     registeredWithCode: u.registeredWithCode ?? null,
+    lastLoginAt: null,
+    createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : null,
   };
 }
 

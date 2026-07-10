@@ -41,7 +41,11 @@ export interface AuthUser {
   mustChangePassword: boolean;
   invitationCode?: string | null;
   linkedSubAgentId?: string | null;
+  linkedSubAgentEmail?: string | null;
+  linkedSubAgentName?: string | null;
   registeredWithCode?: string | null;
+  lastLoginAt?: string | null;
+  createdAt?: string;
 }
 
 interface AuthState {

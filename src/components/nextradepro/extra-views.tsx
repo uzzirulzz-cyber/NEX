@@ -33,7 +33,9 @@ import {
   BellOff,
   Check,
   CheckCircle,
+  Clock,
   Copy,
+  Calendar,
   Eye,
   EyeOff,
   Info,
@@ -46,10 +48,13 @@ import {
   RefreshCw,
   Search,
   Settings as SettingsIcon,
+  Share2,
   Shield,
   Star,
   TrendingUp,
   User,
+  UserPlus,
+  Users,
   Wallet,
   XCircle,
 } from "lucide-react";
@@ -1397,10 +1402,12 @@ export function HistoryView() {
 function DetailRow({
   label,
   value,
+  subValue,
   icon: Icon,
 }: {
   label: string;
   value: string;
+  subValue?: string;
   icon?: React.ComponentType<{ className?: string }>;
 }) {
   return (
@@ -1409,7 +1416,10 @@ function DetailRow({
         {Icon && <Icon className="h-3.5 w-3.5" />}
         {label}
       </div>
-      <div className="mt-1 text-sm font-semibold text-white">{value}</div>
+      <div className="mt-1 text-sm font-semibold text-white break-all">{value}</div>
+      {subValue && (
+        <div className="text-[11px] text-muted-foreground mt-0.5">{subValue}</div>
+      )}
     </div>
   );
 }
@@ -1418,7 +1428,27 @@ export function ProfileView() {
   const user = useAuth((s) => s.user);
   const navigate = useAuth((s) => s.navigate);
   const logout = useAuth((s) => s.logout);
+  const setUser = useAuth((s) => s.setUser);
   const [showUid, setShowUid] = useState(false);
+  const [profile, setProfile] = useState<typeof user>(user);
+
+  // Fetch fresh profile data (includes sub-agent email + last login resolved server-side)
+  React.useEffect(() => {
+    if (!user) return;
+    let active = true;
+    fetch("/api/auth/me", { headers: { "x-user-id": user.id } })
+      .then((r) => r.json())
+      .then((d) => {
+        if (active && d.user) {
+          setProfile(d.user);
+          setUser(d.user); // keep store in sync
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   if (!user) {
     return (
@@ -1435,11 +1465,24 @@ export function ProfileView() {
     );
   }
 
+  const p = profile ?? user;
   const uidDisplay = showUid
-    ? user.uid
-    : `${user.uid.slice(0, 3)}•••••${user.uid.slice(-2)}`;
-  const accountStatus = user.frozen ? "Frozen" : "Active";
-  const kyc = (user.kycStatus ?? "UNVERIFIED").toString();
+    ? p.uid
+    : `${p.uid.slice(0, 3)}•••••${p.uid.slice(-2)}`;
+  const accountStatus = p.frozen ? "Frozen" : "Active";
+  const kyc = (p.kycStatus ?? "UNVERIFIED").toString();
+  const invitationCode = p.registeredWithCode ?? "—";
+  const subAgentEmail = p.linkedSubAgentEmail ?? "—";
+  const subAgentName = p.linkedSubAgentName ?? "";
+
+  const memberSince = p.createdAt
+    ? new Date(p.createdAt).toLocaleDateString("en-US", {
+        year: "numeric", month: "short", day: "numeric",
+      })
+    : "—";
+  const lastLogin = p.lastLoginAt
+    ? timeAgo(new Date(p.lastLoginAt))
+    : "Never";
 
   return (
     <>
@@ -1461,16 +1504,16 @@ export function ProfileView() {
               className="nx-glass rounded-2xl p-6 text-center"
             >
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full nx-brand-gradient text-3xl font-bold text-white">
-                {user.name.charAt(0).toUpperCase()}
+                {p.name.charAt(0).toUpperCase()}
               </div>
-              <h3 className="mt-4 text-xl font-bold text-white">{user.name}</h3>
-              <p className="text-sm text-muted-foreground">{user.email}</p>
+              <h3 className="mt-4 text-xl font-bold text-white">{p.name}</h3>
+              <p className="text-sm text-muted-foreground">{p.email}</p>
               <div className="mt-4 flex items-center justify-center gap-2">
                 <Badge variant="outline" className="border-cyan-500/40 text-cyan-400">
-                  {user.role}
+                  {p.role}
                 </Badge>
                 <Badge variant="outline" className="border-amber-500/40 text-amber-400">
-                  VIP {user.vipLevel}
+                  VIP {p.vipLevel}
                 </Badge>
               </div>
               <div className="mt-6 flex flex-col gap-2">
@@ -1490,6 +1533,7 @@ export function ProfileView() {
               viewport={{ once: true }}
               className="space-y-4"
             >
+              {/* UID card */}
               <div className="nx-glass rounded-2xl p-5">
                 <div className="flex items-center justify-between">
                   <div>
@@ -1512,7 +1556,7 @@ export function ProfileView() {
                     <Button
                       size="icon"
                       variant="ghost"
-                      onClick={() => copy(user.uid)}
+                      onClick={() => copy(p.uid)}
                       aria-label="Copy UID"
                     >
                       <Copy className="h-4 w-4" />
@@ -1521,15 +1565,79 @@ export function ProfileView() {
                 </div>
               </div>
 
+              {/* Invitation & Referral card — shows which agent code to sign up with */}
+              <div className="nx-glass rounded-2xl p-5 nx-glow">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg nx-brand-gradient">
+                    <Share2 className="h-4 w-4 text-white" />
+                  </div>
+                  <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+                    Invitation &amp; Referral
+                  </h4>
+                </div>
+
+                {/* The big invitation code share box */}
+                <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4 mb-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[10px] uppercase tracking-wider text-cyan-300/80 flex items-center gap-1">
+                        <UserPlus className="h-3 w-3" /> Your Invitation Code
+                      </div>
+                      <div className="mt-1 font-mono text-2xl font-extrabold nx-text-gradient break-all">
+                        {invitationCode}
+                      </div>
+                      <div className="mt-1 text-[11px] text-muted-foreground">
+                        Share this code — new traders use it to sign up under your agent.
+                      </div>
+                    </div>
+                    <Button
+                      size="sm"
+                      className="nx-brand-gradient shrink-0"
+                      onClick={() => {
+                        copy(invitationCode);
+                        toast.success("Invitation code copied — share it to invite traders!");
+                      }}
+                    >
+                      <Copy className="h-3.5 w-3.5 mr-1" /> Copy
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <DetailRow
+                    label="Sub-Agent"
+                    value={subAgentEmail}
+                    subValue={subAgentName && subAgentName !== "—" ? subAgentName : undefined}
+                    icon={Users}
+                  />
+                  <DetailRow
+                    label="Member Since"
+                    value={memberSince}
+                    icon={Calendar}
+                  />
+                  <DetailRow
+                    label="Last Login"
+                    value={lastLogin}
+                    icon={Clock}
+                  />
+                  <DetailRow
+                    label="Account Type"
+                    value={p.role === "CUSTOMER" ? "Customer" : p.role === "SUB_AGENT" ? "Sub-Agent" : "Super Admin"}
+                    icon={Shield}
+                  />
+                </div>
+              </div>
+
+              {/* Account details card */}
               <div className="nx-glass rounded-2xl p-5">
                 <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                   Account Details
                 </h4>
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <DetailRow label="Full Name" value={user.name} icon={User} />
-                  <DetailRow label="Email" value={user.email} icon={Mail} />
-                  <DetailRow label="Phone" value={user.phone || "Not set"} icon={Phone} />
-                  <DetailRow label="Country" value={user.country || "Not set"} icon={BadgeCheck} />
+                  <DetailRow label="Full Name" value={p.name} icon={User} />
+                  <DetailRow label="Email" value={p.email} icon={Mail} />
+                  <DetailRow label="Mobile" value={p.phone || "Not set"} icon={Phone} />
+                  <DetailRow label="Country" value={p.country || "Not set"} icon={BadgeCheck} />
                   <DetailRow label="KYC Status" value={kyc} icon={Shield} />
                   <DetailRow
                     label="Account Status"
