@@ -6,6 +6,7 @@ import {
   logLogin,
   logAction,
 } from "@/lib/api-auth";
+import { signAuthToken } from "@/lib/jwt";
 
 export async function POST(req: NextRequest) {
   try {
@@ -49,7 +50,17 @@ export async function POST(req: NextRequest) {
     await logLogin(user.id, req, true);
     await logAction(user.id, "LOGIN");
 
-    return NextResponse.json({ user: toSafeUser(user) });
+    const safe = toSafeUser(user);
+    const cookie = await signAuthToken({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      uid: user.uid,
+    });
+
+    const res = NextResponse.json({ user: safe });
+    res.headers.set("set-cookie", cookie);
+    return res;
   } catch (err: any) {
     console.error("login error", err);
     return NextResponse.json(

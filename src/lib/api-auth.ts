@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import type { Role } from "@/lib/auth-store";
+import { verifyAuthToken, AUTH_COOKIE_NAME } from "@/lib/jwt";
 
 export interface SafeUser {
   id: string;
@@ -48,7 +49,7 @@ export function toSafeUser(u: any): SafeUser {
     linkedSubAgentId: u.linkedSubAgentId ?? null,
     registeredWithCode: u.registeredWithCode ?? null,
     lastLoginAt: null,
-    createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : null,
+    createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : undefined,
   };
 }
 
@@ -65,6 +66,28 @@ export async function verifyPassword(pw: string, hash: string): Promise<boolean>
 }
 
 export async function getAuthUser(req: NextRequest | Request): Promise<any | null> {
+  // 1. Try JWT cookie auth (primary — set by login/register)
+  try {
+    const cookieHeader = req.headers.get("cookie") || "";
+    const cookies = Object.fromEntries(
+      cookieHeader.split("; ").map((c) => {
+        const [k, ...v] = c.split("=");
+        return [k, v.join("=")];
+      })
+    );
+    const token = cookies[AUTH_COOKIE_NAME];
+    if (token) {
+      const payload = await verifyAuthToken(token);
+      if (payload) {
+        const u = await db.user.findUnique({ where: { id: payload.sub } });
+        if (u) return u;
+      }
+    }
+  } catch {
+    /* fall through to header auth */
+  }
+
+  // 2. Fallback: x-user-id header (backward compat)
   const userId = req.headers.get("x-user-id");
   if (!userId) return null;
   try {

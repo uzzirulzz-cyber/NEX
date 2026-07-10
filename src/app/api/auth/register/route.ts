@@ -5,6 +5,7 @@ import {
   genUid,
   toSafeUser,
 } from "@/lib/api-auth";
+import { signAuthToken } from "@/lib/jwt";
 
 export async function POST(req: NextRequest) {
   let body: any;
@@ -128,7 +129,16 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({ user: toSafeUser(user) }, { status: 201 });
+    const safe = toSafeUser(user);
+    const cookie = await signAuthToken({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      uid: user.uid,
+    });
+    const res = NextResponse.json({ user: safe }, { status: 201 });
+    res.headers.set("set-cookie", cookie);
+    return res;
   } catch (err: any) {
     console.error("register error", err);
     const isDev = process.env.NODE_ENV !== "production";

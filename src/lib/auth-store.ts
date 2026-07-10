@@ -106,6 +106,10 @@ export const useAuth = create<AuthState>()(
         }
       },
       logout: () => {
+        // Call logout API to clear the JWT cookie
+        if (typeof window !== "undefined") {
+          fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+        }
         set({ user: null, view: "home" });
         if (typeof window !== "undefined") {
           window.history.replaceState(null, "", "/");

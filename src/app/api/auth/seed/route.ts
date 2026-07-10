@@ -3,12 +3,13 @@ import { db } from "@/lib/db";
 import { hashPassword, genUid } from "@/lib/api-auth";
 
 // Default accounts per spec — Super Admin + 5 Sub-Agents.
+// Super Admin credentials come from env vars (SUPER_ADMIN_EMAIL, ADMIN_PASSWORD).
 // Sub-Agents use the literal password "default" and are forced to change it
 // on first login (mustChangePassword = true).
 const SUPER_ADMIN = {
   name: "Super Admin",
-  email: "crdbixx@gmail.com",
-  password: "123playbeat",
+  email: process.env.SUPER_ADMIN_EMAIL || "crdbixx@gmail.com",
+  password: process.env.ADMIN_PASSWORD || "123playbeat",
   balance: 999999,
   vipLevel: 99,
 };
@@ -61,7 +62,6 @@ export async function POST() {
       const existing = await db.user.findUnique({ where: { email: sa.email } });
       if (existing) continue;
 
-      // Invitation codes must be unique — skip if already taken by someone else
       const codeOwner = await db.user.findFirst({
         where: { invitationCode: sa.code },
       });
@@ -76,7 +76,7 @@ export async function POST() {
           role: "SUB_AGENT",
           balance: 0,
           vipLevel: 5,
-          mustChangePassword: true, // forced first-login change
+          mustChangePassword: true,
           invitationCode: sa.code,
         },
       });
@@ -86,11 +86,12 @@ export async function POST() {
     return NextResponse.json({
       ok: true,
       message: `Seeded ${seeded} accounts`,
+      superAdmin: SUPER_ADMIN.email,
     });
   } catch (err: any) {
     console.error("seed error", err);
     return NextResponse.json(
-      { error: "Failed to seed" },
+      { error: "Failed to seed: " + (err?.message || String(err)) },
       { status: 500 },
     );
   }

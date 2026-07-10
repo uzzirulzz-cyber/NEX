@@ -12,6 +12,7 @@ import { SubAgentView } from "@/components/nextradepro/subagent-view";
 import { AdminLoginView } from "@/components/nextradepro/admin-login-view";
 import { PasswordChangeModal } from "@/components/nextradepro/password-change-modal";
 import { SupportChatWidget } from "@/components/nextradepro/support-chat";
+import { MobileBottomNav } from "@/components/nextradepro/mobile-bottom-nav";
 import {
   MarketsView, WatchlistView, AssetsView, DepositView, WithdrawView,
   HistoryView, ProfileView, NotificationsView, SettingsView,
@@ -102,8 +103,9 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
       {showChrome && <Navbar />}
-      {renderView()}
+      <div className="flex-1 pb-28 lg:pb-0">{renderView()}</div>
       {showChrome && <Footer />}
+      {showChrome && <MobileBottomNav />}
       {user?.role === "CUSTOMER" && <SupportChatWidget />}
       {user?.mustChangePassword && showChrome && <PasswordChangeModal />}
     </div>
