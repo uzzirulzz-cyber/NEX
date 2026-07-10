@@ -27,6 +27,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (password.length < 6) {
+      return NextResponse.json(
+        { error: "Password must be at least 6 characters" },
+        { status: 400 },
+      );
+    }
+
     // Validate the invitation code against an existing SUB_AGENT
     const subAgent = await db.user.findFirst({
       where: {
@@ -45,16 +52,21 @@ export async function POST(req: NextRequest) {
     const existing = await db.user.findUnique({ where: { email: email.trim() } });
     if (existing) {
       return NextResponse.json(
-        { error: "Email already registered" },
+        { error: "Email already registered — please use a different email or login" },
         { status: 409 },
       );
     }
 
-    const fullPhone = phone && phoneCode ? `${phoneCode}${phone}` : phone ?? null;
+    // Phone: browser sends the combined string in `phone`; fall back to phoneCode+phone
+    const fullPhone = phone
+      ? phone
+      : phoneCode
+        ? `${phoneCode}`
+        : null;
 
     // Generate a unique uid (retry on collision)
     let uid = genUid();
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 8; i++) {
       const clash = await db.user.findUnique({ where: { uid } });
       if (!clash) break;
       uid = genUid();
@@ -62,30 +74,68 @@ export async function POST(req: NextRequest) {
 
     const passwordHash = await hashPassword(password);
 
-    const user = await db.user.create({
-      data: {
-        uid,
-        email: email.trim(),
-        name: name.trim(),
-        passwordHash,
-        role: "CUSTOMER",
-        phone: fullPhone,
-        country: country ?? null,
-        balance: 0,
-        vipLevel: 1,
-        mustChangePassword: false,
-        invitationCode: null,
-        linkedSubAgentId: subAgent.id,
-        registeredWithCode: invitationCode.trim(),
-        registeredAt: new Date(),
-      },
-    });
+    let user;
+    try {
+      user = await db.user.create({
+        data: {
+          uid,
+          email: email.trim(),
+          name: name.trim(),
+          passwordHash,
+          role: "CUSTOMER",
+          phone: fullPhone,
+          country: country ?? null,
+          balance: 0,
+          vipLevel: 1,
+          mustChangePassword: false,
+          invitationCode: null,
+          linkedSubAgentId: subAgent.id,
+          registeredWithCode: invitationCode.trim(),
+          registeredAt: new Date(),
+        },
+      });
+    } catch (createErr: any) {
+      // Prisma P2002 = unique constraint violation
+      if (createErr?.code === "P2002") {
+        const target = createErr?.meta?.target as string[] | undefined;
+        if (target?.includes("email")) {
+          return NextResponse.json(
+            { error: "Email already registered — please use a different email or login" },
+            { status: 409 },
+          );
+        }
+        if (target?.includes("uid")) {
+          return NextResponse.json(
+            { error: "Registration conflict — please try again" },
+            { status: 409 },
+          );
+        }
+        return NextResponse.json(
+          { error: `Duplicate value for: ${target?.join(", ") || "unique field"}` },
+          { status: 409 },
+        );
+      }
+      // Unknown column / schema mismatch (e.g. registeredWithCode missing on prod DB)
+      if (createErr?.message?.includes("registeredWithCode") || createErr?.message?.includes("no such column")) {
+        return NextResponse.json(
+          { error: "Database schema out of date — run `bun run db:push` to sync the schema" },
+          { status: 500 },
+        );
+      }
+      throw createErr; // re-throw to outer catch
+    }
 
     return NextResponse.json({ user: toSafeUser(user) }, { status: 201 });
   } catch (err: any) {
     console.error("register error", err);
+    // Surface the actual error in development so it's diagnosable
+    const isDev = process.env.NODE_ENV !== "production";
     return NextResponse.json(
-      { error: "Failed to register user" },
+      {
+        error: "Failed to register user",
+        detail: isDev ? (err?.message || String(err)) : undefined,
+        code: isDev ? err?.code : undefined,
+      },
       { status: 500 },
     );
   }
