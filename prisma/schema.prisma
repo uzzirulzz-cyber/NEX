@@ -1,14 +1,10 @@
-// NEXTRADEPRO — Prisma schema
-// Provider is sqlite for local dev/preview. For Vercel deployment, change
-// provider to "postgresql" and set DATABASE_URL to your Vercel Postgres / Neon
-// connection string. All queries are provider-agnostic.
-
+// NEXTRADEPRO — Prisma schema (MongoDB Atlas)
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
@@ -67,42 +63,42 @@ enum KycStatus {
 }
 
 model User {
-  id                String        @id @default(cuid())
-  uid               String        @unique
-  email             String        @unique
-  name              String
-  passwordHash      String
-  role              Role          @default(CUSTOMER)
-  phone             String?
-  country           String?
-  balance           Float         @default(0)
-  frozenFunds       Float         @default(0)
-  vipLevel          Int           @default(1)
-  kycStatus         KycStatus     @default(UNVERIFIED)
-  walletLocked      Boolean       @default(false)
-  frozen            Boolean       @default(false)
-  mustChangePassword Boolean      @default(false)
-  invitationCode    String?       @unique
-  linkedSubAgentId  String?
+  id                 String        @id @default(cuid()) @map("_id")
+  uid                String        @unique
+  email              String        @unique
+  name               String
+  passwordHash       String
+  role               Role          @default(CUSTOMER)
+  phone              String?
+  country            String?
+  balance            Float         @default(0)
+  frozenFunds        Float         @default(0)
+  vipLevel           Int           @default(1)
+  kycStatus          KycStatus     @default(UNVERIFIED)
+  walletLocked       Boolean       @default(false)
+  frozen             Boolean       @default(false)
+  mustChangePassword Boolean       @default(false)
+  invitationCode     String?       @unique
+  linkedSubAgentId   String?
   registeredWithCode String?
-  registeredAt      DateTime      @default(now())
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  registeredAt       DateTime      @default(now())
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
 
-  trades            Trade[]
-  transactions      Transaction[]
-  notifications     Notification[]
-  loginLogs         LoginLog[]
-  actionLogs        ActionLog[]
-  conversations     Conversation[]
-  messages          Message[]
+  trades             Trade[]
+  transactions       Transaction[]
+  notifications      Notification[]
+  loginLogs          LoginLog[]
+  actionLogs         ActionLog[]
+  conversations      Conversation[]
+  messages           Message[]
 
   @@index([linkedSubAgentId])
   @@index([role])
 }
 
 model Trade {
-  id           String          @id @default(cuid())
+  id           String          @id @default(cuid()) @map("_id")
   userId       String
   user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   symbol       String
@@ -125,7 +121,7 @@ model Trade {
 }
 
 model Transaction {
-  id         String    @id @default(cuid())
+  id         String    @id @default(cuid()) @map("_id")
   userId     String
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   type       TxType
@@ -141,7 +137,7 @@ model Transaction {
 }
 
 model Notification {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   title     String
@@ -154,7 +150,7 @@ model Notification {
 }
 
 model LoginLog {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   ip        String?
@@ -167,7 +163,7 @@ model LoginLog {
 }
 
 model ActionLog {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   action    String
@@ -178,7 +174,7 @@ model ActionLog {
 }
 
 model Conversation {
-  id         String    @id @default(cuid())
+  id         String    @id @default(cuid()) @map("_id")
   customerId String
   customer   User      @relation(fields: [customerId], references: [id], onDelete: Cascade)
   subject    String?
@@ -191,7 +187,7 @@ model Conversation {
 }
 
 model Message {
-  id              String       @id @default(cuid())
+  id              String       @id @default(cuid()) @map("_id")
   conversationId  String
   conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   senderId        String
